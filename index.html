@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sukanya | Personal Profile</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>Welcome to My Profile</h1>
+        <p>A Little Introduction About Me</p>
+    </header>
+
+    <main class="container">
+
+        <!-- BIODATA PAGE -->
+        <section id="biodata">
+
+            <div class="profile-card">
+
+                <img src="images/profile.jpg"
+                     alt="Sukanya Profile Photo"
+                     class="profile-img">
+
+                <div class="profile-info">
+
+                    <h2>Sukanya Kambar</h2>
+
+                    <h3>Computer Science Engineering Student</h3>
+
+                    <p class="intro">
+                        I am a Computer Science Engineering student
+                        interested in technology and web development.
+                        I am passionate about learning new things,
+                        improving my knowledge and building my career.
+                    </p>
+
+                    <div class="details">
+
+                        <p><strong>Qualification:</strong> Bachelor of Engineering</p>
+
+                        <p><strong>Branch:</strong> Computer Science Engineering</p>
+
+                        <p><strong>College:</strong> Maratha Mandal Engineering College</p>
+
+                        <p><strong>Email:</strong> sukanyakambar3636@gmail.com </p>
+
+                        <p><strong>Phone:</strong> 9380637544 </p>
+
+                    </div>
+
+                    <button class="resume-btn" onclick="showResume()">
+                        View My Resume →
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESUME PAGE -->
+        <section id="resumePage" hidden>
+
+            <h2 class="resume-heading">My Resume</h2>
+
+            <!-- PDF DOCUMENT -->
+            <div class="resume-document">
+
+                <canvas id="resumeCanvas"></canvas>
+
+            </div>
+
+            <!-- ONLY ONE DOWNLOAD BUTTON -->
+            <div class="download-section">
+
+                <a href="resume/resume.pdf"
+                   download="Sukanya_Resume.pdf"
+                   class="download-btn">
+
+                    ⬇ Download My Resume
+
+                </a>
+
+                <p>Download my resume in PDF format.</p>
+
+            </div>
+
+            <button class="back-btn" onclick="showBiodata()">
+                ← Back to Biodata
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>© 2026 Sukanya | All Rights Reserved</p>
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+
+        // Display resume
+        async function loadResume() {
+
+            const canvas = document.getElementById("resumeCanvas");
+            const context = canvas.getContext("2d");
+
+            try {
+
+                const pdf = await pdfjsLib.getDocument(
+                    "resume/resume.pdf"
+                ).promise;
+
+                // Load first page
+                const page = await pdf.getPage(1);
+
+                const container = document.querySelector(".resume-document");
+
+                const originalViewport = page.getViewport({
+                    scale: 1
+                });
+
+                const availableWidth = container.clientWidth - 30;
+
+                const scale = availableWidth / originalViewport.width;
+
+                const viewport = page.getViewport({
+                    scale: scale
+                });
+
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                await page.render({
+                    canvasContext: context,
+                    viewport: viewport
+                }).promise;
+
+            } catch (error) {
+
+                console.error("Resume loading error:", error);
+
+                document.querySelector(".resume-document").innerHTML =
+                    "<p>Unable to load resume. Please check your PDF file and internet connection.</p>";
+
+            }
+
+        }
+
+
+        // Open resume
+        function showResume() {
+
+            document.getElementById("biodata").hidden = true;
+
+            document.getElementById("resumePage").hidden = false;
+
+            window.scrollTo(0, 0);
+
+            loadResume();
+
+        }
+
+
+        // Return to biodata
+        function showBiodata() {
+
+            document.getElementById("resumePage").hidden = true;
+
+            document.getElementById("biodata").hidden = false;
+
+            window.scrollTo(0, 0);
+
+        }
+
+    </script>
+
+</body>
+</html>
