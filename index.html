@@ -94,42 +94,78 @@
         <p>© 2026 Sukanya | All Rights Reserved</p>
     </footer>
 
-    <script>
+    
 
-        function showResume() {
-            document.getElementById("biodata").hidden = true;
-            document.getElementById("resumePage").hidden = false;
-            window.scrollTo(0, 0);
-        }
-
-        function showBiodata() {
-            document.getElementById("resumePage").hidden = true;
-            document.getElementById("biodata").hidden = false;
-            window.scrollTo(0, 0);
-        }
-
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
+// SHOW RESUME
+async function showResume() {
+    document.getElementById("biodata").hidden = true;
+    document.getElementById("resumePage").hidden = false;
+
+    window.scrollTo(0, 0);
+
+    await renderResume();
+}
+
+// SHOW BIODATA
+function showBiodata() {
+    document.getElementById("resumePage").hidden = true;
+    document.getElementById("biodata").hidden = false;
+    window.scrollTo(0, 0);
+}
+
+// HIGH-QUALITY PDF PREVIEW
 const url = 'Resume/resume.pdf';
+let resumePdf = null;
 
-pdfjsLib.getDocument(url).promise.then(pdf => {
-    pdf.getPage(1).then(page => {
+const resumePromise = pdfjsLib.getDocument(url).promise;
+
+async function renderResume() {
+    try {
+        if (!resumePdf) {
+            resumePdf = await resumePromise;
+        }
+
+        const page = await resumePdf.getPage(1);
+
         const canvas = document.getElementById('resumeCanvas');
-        const context = canvas.getContext('2d');
+        const context = canvas.getContext('2d', { alpha: false });
 
-        const viewport = page.getViewport({ scale: 1.5 });
+        const baseViewport = page.getViewport({ scale: 1 });
+        const displayWidth = canvas.parentElement.clientWidth;
 
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        if (displayWidth === 0) return;
 
-        page.render({
-            canvasContext: context,
-            viewport: viewport
+        const displayScale = displayWidth / baseViewport.width;
+        const quality = Math.max(window.devicePixelRatio || 1, 2);
+
+        const displayViewport = page.getViewport({ scale: displayScale });
+        const renderViewport = page.getViewport({
+            scale: displayScale * quality
         });
-    });
-});
+
+        canvas.width = Math.ceil(renderViewport.width);
+        canvas.height = Math.ceil(renderViewport.height);
+
+        canvas.style.width = displayViewport.width + 'px';
+        canvas.style.height = displayViewport.height + 'px';
+
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({
+            canvasContext: context,
+            viewport: renderViewport
+        }).promise;
+
+    } catch (error) {
+        console.error('Resume preview error:', error);
+    }
+}
 </script>
+
+
 </body>
 </html>
