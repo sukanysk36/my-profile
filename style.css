@@ -88,7 +88,6 @@ header p {
     margin-top: 25px;
     background: #173e65;
     color: white;
-    text-decoration: none;
     padding: 13px 28px;
     border: none;
     border-radius: 8px;
@@ -115,24 +114,27 @@ header p {
     font-size: 28px;
 }
 
-/* CLEAN RESUME DOCUMENT */
+/* RESUME PREVIEW */
+/* RESUME PREVIEW */
 .resume-document {
     width: 100%;
-    max-width: 850px;
+    max-width: 750px;
     margin: 25px auto;
     background: white;
-    padding: 15px;
-    border-radius: 5px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+    border: none;
+    box-shadow: none;
+    overflow: hidden;
 }
 
 #resumeCanvas {
     display: block;
     width: 100%;
     height: auto;
+    background: white;
+    border: none;
+    box-shadow: none;
 }
-
-/* DOWNLOAD BUTTON BELOW RESUME */
+/* DOWNLOAD SECTION */
 .download-section {
     text-align: center;
     background: white;
@@ -214,7 +216,11 @@ footer {
     }
 
     .resume-document {
-        padding: 8px;
+        max-width: 100%;
+    }
+
+    .resume-document iframe {
+        height: 850px;
     }
 
     .download-section {
